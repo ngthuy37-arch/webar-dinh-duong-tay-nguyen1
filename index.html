@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WebAR 16 Nguyên Tố Dinh Dưỡng Cây Trồng Tây Nguyên</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    #hud {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: 90%; max-width: 420px; background: rgba(20, 14, 38, 0.92);
+      color: #fff; border: 2px solid #f4c430; border-radius: 14px;
+      padding: 12px 16px; z-index: 999; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    #hud-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    #hud-title { font-size: 17px; font-weight: 700; color: #ffd54f; }
+    #hud-group { font-size: 12px; background: #4a148c; padding: 3px 8px; border-radius: 12px; }
+    #hud-desc { font-size: 13.5px; line-height: 1.45; margin: 6px 0 10px; color: #f1f1f1; }
+    #btn-speak {
+      width: 100%; padding: 8px; border: none; border-radius: 8px;
+      background: #f4c430; color: #1a1033; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    #scan-hint {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.65); color: #fff; padding: 8px 16px;
+      border-radius: 20px; font-size: 13px; z-index: 999; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="scan-hint">Hướng camera vào thẻ nguyên tố để xem mô hình AR</div>
+
+  <div id="hud">
+    <div id="hud-header">
+      <span id="hud-title">19 - Kali (K)</span>
+      <span id="hud-group">Đa lượng</span>
+    </div>
+    <div id="hud-desc"></div>
+    <button id="btn-speak">🔊 Nghe thuyết minh</button>
+  </div>
+
+  <!-- Khai báo cảnh WebAR liên kết với file targets.mind -->
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets id="ar-assets"></a-assets>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <!-- Dữ liệu & Script tự động tạo 16 thẻ AR trước khi cảnh khởi chạy -->
+    <script>
+      const ELEMENTS = [
+        { symbol: "C",  name: "Carbon",     z: 6,  mass: "12.011", group: "Phi khoáng", color: "#90a4ae", shells: [2, 4],             crops: "Cà phê, Sầu riêng, Tiêu", role: "Tạo khung hữu cơ, quang hợp tích lũy chất khô, tăng năng suất hạt và cơm trái." },
+        { symbol: "H",  name: "Hydrogen",   z: 1,  mass: "1.008",  group: "Phi khoáng", color: "#4fc3f7", shells: [1],                crops: "Mọi cây trồng Tây Nguyên", role: "Cấu tạo nước và hợp chất hữu cơ, duy trì áp suất trương tế bào." },
+        { symbol: "O",  name: "Oxygen",     z: 8,  mass: "15.999", group: "Phi khoáng", color: "#29b6f6", shells: [2, 6],             crops: "Sầu riêng, Hồ tiêu, Bơ",   role: "Cần cho hô hấp rễ; đất bazan tơi xốp giàu oxy giúp tránh thối rễ mùa mưa." },
+        { symbol: "N",  name: "Đạm (N)",    z: 7,  mass: "14.007", group: "Đa lượng",   color: "#66bb6a", shells: [2, 5],             crops: "Cà phê, Sầu riêng, Bơ",    role: "Phát triển cành lá, bung đọt, phục hồi cây nhanh sau thu hoạch." },
+        { symbol: "P",  name: "Lân (P)",    z: 15, mass: "30.974", group: "Đa lượng",   color: "#ffa726", shells: [2, 8, 5],          crops: "Cà phê, Hồ tiêu, Mắc ca",  role: "Kích thích ra rễ tơ, thúc đẩy phân hóa mầm hoa đồng loạt." },
+        { symbol: "K",  name: "Kali (K)",   z: 19, mass: "39.098", group: "Đa lượng",   color: "#ffd54f", shells: [2, 8, 8, 1],       crops: "Sầu riêng, Cà phê, Tiêu",  role: "Vàng cơm, ngọt sầu riêng; chắc nhân cà phê; tăng sức chịu hạn Tây Nguyên." },
+        { symbol: "Ca", name: "Canxi (Ca)", z: 20, mass: "40.078", group: "Trung lượng",color: "#e0e0e0", shells: [2, 8, 8, 2],       crops: "Sầu riêng, Bơ, Mắc ca",    role: "Cứng thành tế bào, hạn chế nứt trái sầu riêng, cải tạo độ chua đất bazan." },
+        { symbol: "Mg", name: "Magie (Mg)", z: 12, mass: "24.305", group: "Trung lượng",color: "#26a69a", shells: [2, 8, 2],          crops: "Cà phê, Bơ, Sầu riêng",    role: "Trung tâm diệp lục, xanh dày lá, giảm rụng trái non sinh lý." },
+        { symbol: "S",  name: "Lưu huỳnh",  z: 16, mass: "32.06",  group: "Trung lượng",color: "#ffee58", shells: [2, 8, 6],          crops: "Cà phê, Hồ tiêu, Sầu riêng",role: "Tổng hợp protein, tăng hương thơm đậm đà cho cà phê và sầu riêng." },
+        { symbol: "Fe", name: "Sắt (Fe)",   z: 26, mass: "55.845", group: "Vi lượng",   color: "#ef5350", shells: [2, 8, 14, 2],      crops: "Sầu riêng, Bơ, Cà phê",    role: "Xúc tác tạo diệp lục, khắc phục hiện tượng vàng lá gân xanh." },
+        { symbol: "Mn", name: "Mangan",     z: 25, mass: "54.938", group: "Vi lượng",   color: "#ab47bc", shells: [2, 8, 13, 2],      crops: "Cà phê, Hồ tiêu",          role: "Hỗ trợ quang hợp và hoạt hóa enzyme cho cây công nghiệp dài ngày." },
+        { symbol: "B",  name: "Bo (B)",     z: 5,  mass: "10.81",  group: "Vi lượng",   color: "#ec407a", shells: [2, 3],             crops: "Cà phê, Sầu riêng, Mắc ca",role: "Tăng sức sống hạt phấn, tăng đậu trái, chống rụng hoa và trái non." },
+        { symbol: "Zn", name: "Kẽm (Zn)",   z: 30, mass: "65.38",  group: "Vi lượng",   color: "#5c6bc0", shells: [2, 8, 18, 2],      crops: "Cà phê, Hồ tiêu, Bơ",      role: "Tổng hợp auxin, chống hiện tượng lá nhỏ, xoăn lá, chùn đọt." },
+        { symbol: "Cu", name: "Đồng (Cu)",  z: 29, mass: "63.546", group: "Vi lượng",   color: "#ff7043", shells: [2, 8, 18, 1],      crops: "Hồ tiêu, Sầu riêng, Cà phê",role: "Tăng sức đề kháng nấm bệnh (thối rễ, nứt thân xì mủ) mùa mưa." },
+        { symbol: "Mo", name: "Molypden",   z: 42, mass: "95.95",  group: "Vi lượng",   color: "#78909c", shells: [2, 8, 18, 13, 1],  crops: "Cây họ đậu xen canh, Cà phê",role: "Hỗ trợ chuyển hóa đạm, nâng cao hiệu quả sử dụng phân bón." },
+        { symbol: "Cl", name: "Clo (Cl)",   z: 17, mass: "35.45",  group: "Vi lượng",   color: "#9ccc65", shells: [2, 8, 7],          crops: "Cà phê, Hồ tiêu",          role: "Điều hòa khí khổng, cân bằng nước mùa khô (dùng liều thấp cho sầu riêng)." }
+      ];
+
+      // Hàm vẽ bảng thông tin tiếng Việt sắc nét bằng Canvas
+      function createInfoCanvas(el, index) {
+        const canvas = document.createElement("canvas");
+        canvas.id = "info-canvas-" + index;
+        canvas.width = 1024;
+        canvas.height = 460;
+        const ctx = canvas.getContext("2d");
+
+        // Nền bảng
+        ctx.fillStyle = "rgba(22, 14, 46, 0.92)";
+        ctx.fillRect(0, 0, 1024, 460);
+
+        // Viền vàng thổ cẩm
+        ctx.strokeStyle = "#f4c430";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(10, 10, 1004, 440);
+
+        // Tiêu đề nguyên tố
+        ctx.fillStyle = el.color;
+        ctx.font = "bold 62px Arial";
+        ctx.fillText(`${el.z} • ${el.symbol} - ${el.name.toUpperCase()}`, 48, 95);
+
+        // Nhóm & Cấu hình lớp e
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px Arial";
+        ctx.fillText(`Nhóm: ${el.group}   |   M = ${el.mass}   |   Lớp e: (${el.shells.join(", ")})`, 48, 155);
+
+        // Đường kẻ phân cách
+        ctx.strokeStyle = "rgba(244, 196, 48, 0.5)";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(48, 185); ctx.lineTo(976, 185); ctx.stroke();
+
+        // Cây trồng Tây Nguyên
+        ctx.fillStyle = "#81c784";
+        ctx.font = "bold 36px Arial";
+        ctx.fillText(`🌱 Cây trồng: ${el.crops}`, 48, 245);
+
+        // Vai trò dinh dưỡng (tự động xuống dòng)
+        ctx.fillStyle = "#f5f5f5";
+        ctx.font = "34px Arial";
+        const words = ("Vai trò: " + el.role).split(" ");
+        let line = "", y = 310;
+        for (let w of words) {
+          const testLine = line + w + " ";
+          if (ctx.measureText(testLine).width > 920) {
+            ctx.fillText(line, 48, y);
+            line = w + " ";
+            y += 48;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line, 48, y);
+        return canvas;
+      }
+
+      // Hàm dựng mô hình nguyên tử Bohr 3D tự xoay
+      function createBohrAtom(el) {
+        const atom = document.createElement("a-entity");
+        atom.setAttribute("position", "0 0.08 0.32");
+
+        // Hạt nhân
+        const nucleus = document.createElement("a-sphere");
+        nucleus.setAttribute("radius", "0.085");
+        nucleus.setAttribute("color", el.color);
+        nucleus.setAttribute("material", "emissive: " + el.color + "; emissiveIntensity: 0.45");
+        atom.appendChild(nucleus);
+
+        // Các lớp vỏ electron
+        el.shells.forEach((eCount, sIdx) => {
+          const radius = 0.16 + sIdx * 0.085;
+          const orbitGroup = document.createElement("a-entity");
+          // Nghiêng nhẹ từng lớp để tạo hiệu ứng 3D
+          orbitGroup.setAttribute("rotation", `${(sIdx % 2 === 0 ? 22 : -22)} ${sIdx * 18} 0`);
+
+          // Vòng quỹ đạo
+          const ring = document.createElement("a-torus");
+          ring.setAttribute("radius", radius);
+          ring.setAttribute("radius-tubular", "0.004");
+          ring.setAttribute("color", "#ffffff");
+          ring.setAttribute("material", "opacity: 0.55; transparent: true");
+          orbitGroup.appendChild(ring);
+
+          // Nhóm electron xoay quanh quỹ đạo
+          const spinner = document.createElement("a-entity");
+          const speed = 3500 + sIdx * 1800;
+          spinner.setAttribute("animation", `property: rotation; to: 0 0 360; loop: true; dur: ${speed}; easing: linear`);
+
+          for (let i = 0; i < eCount; i++) {
+            const angle = (2 * Math.PI * i) / eCount;
+            const eSphere = document.createElement("a-sphere");
+            eSphere.setAttribute("radius", "0.022");
+            eSphere.setAttribute("color", "#ffd54f");
+            eSphere.setAttribute("material", "emissive: #ffd54f; emissiveIntensity: 0.8");
+            eSphere.setAttribute("position", `${(radius * Math.cos(angle)).toFixed(3)} ${(radius * Math.sin(angle)).toFixed(3)} 0`);
+            spinner.appendChild(eSphere);
+          }
+
+          orbitGroup.appendChild(spinner);
+          atom.appendChild(orbitGroup);
+        });
+        return atom;
+      }
+
+      // Sinh tự động 16 thực thể AR gắn với Index 0 -> 15
+      const scene = document.querySelector("a-scene");
+      const assets = document.getElementById("ar-assets");
+      let activeElement = null;
+
+      ELEMENTS.forEach((el, idx) => {
+        // 1. Tạo canvas texture
+        assets.appendChild(createInfoCanvas(el, idx));
+
+        // 2. Tạo target nhận diện ảnh
+        const target = document.createElement("a-entity");
+        target.setAttribute("mindar-image-target", `targetIndex: ${idx}`);
+
+        // 3. Gắn mô hình Bohr 3D nổi trên thẻ
+        target.appendChild(createBohrAtom(el));
+
+        // 4. Gắn bảng thông tin nổi bên dưới thẻ
+        const panel = document.createElement("a-plane");
+        panel.setAttribute("src", `#info-canvas-${idx}`);
+        panel.setAttribute("width", "1.35");
+        panel.setAttribute("height", "0.6");
+        panel.setAttribute("position", "0 -0.85 0.08");
+        target.appendChild(panel);
+
+        // (TÙY CHỌN) Nếu bạn có file mô hình 3D (.glb) quả sầu riêng/cà phê, thêm dòng sau:
+        // const model = document.createElement("a-gltf-model");
+        // model.setAttribute("src", `./models/${el.symbol}.glb`);
+        // model.setAttribute("scale", "0.2 0.2 0.2");
+        // model.setAttribute("position", "0.6 0 0.1");
+        // target.appendChild(model);
+
+        // 5. Sự kiện hiện/ẩn khung HUD khi quét trúng thẻ
+        target.addEventListener("targetFound", () => {
+          activeElement = el;
+          document.getElementById("scan-hint").style.display = "none";
+          document.getElementById("hud").style.display = "block";
+          document.getElementById("hud-title").textContent = `${el.z} • ${el.name} (${el.symbol})`;
+          document.getElementById("hud-group").textContent = el.group;
+          document.getElementById("hud-desc").innerHTML = `<strong>Cây trồng:</strong> ${el.crops}<br><strong>Vai trò:</strong> ${el.role}`;
+        });
+
+        target.addEventListener("targetLost", () => {
+          if (activeElement === el) {
+            document.getElementById("hud").style.display = "none";
+            document.getElementById("scan-hint").style.display = "block";
+          }
+        });
+
+        scene.appendChild(target);
+      });
+
+      // Nút đọc thuyết minh tiếng Việt
+      document.getElementById("btn-speak").addEventListener("click", () => {
+        if (!activeElement) return;
+        window.speechSynthesis.cancel();
+        const text = `Nguyên tố ${activeElement.name}, ký hiệu ${activeElement.symbol}, thuộc nhóm dinh dưỡng ${activeElement.group}. Dùng cho ${activeElement.crops}. ${activeElement.role}`;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "vi-VN";
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      });
+    </script>
+  </a-scene>
+</body>
+</html>
